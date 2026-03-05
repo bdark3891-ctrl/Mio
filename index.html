@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Semanal App</title>
+    
+    <!-- Configuración para PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2c3e50">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background-color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin: 10px 0 5px 0;
+            color: #2c3e50;
+        }
+        
+        .subtitle {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            table-layout: fixed;
+            min-width: 350px;
+        }
+
+        th {
+            background-color: #2c3e50;
+            color: white;
+            font-size: 0.8rem;
+            padding: 8px 2px;
+            border: 1px solid #444;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            border: 1px solid #ddd;
+            padding: 4px 2px;
+            text-align: center;
+            background-color: white;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        input {
+            width: 45%;
+            height: 35px;
+            font-size: 1rem;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 0;
+            background-color: #fff;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            background-color: #f0faff;
+            box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 120px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-print {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-save {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-clear {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .status-message {
+            color: #27ae60;
+            font-size: 0.9rem;
+            margin: 10px 0;
+            min-height: 25px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #666;
+            text-align: left;
+            width: 100%;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .info-box ul {
+            margin: 5px 0;
+            padding-left: 20px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+        }
+
+        @media print {
+            .button-container, .status-message, .info-box { 
+                display: none; 
+            }
+            body { background: white; }
+            table { box-shadow: none; }
+        }
+
+        @media (max-width: 480px) {
+            button {
+                width: 100%;
+            }
+            h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>📋 REGISTRO SEMANAL</h1>
+    <div class="subtitle">30 filas · 7 días · Guardado automático</div>
+    
+    <div class="button-container">
+        <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+        <button class="btn-save" onclick="guardarTodosLosDatos()">💾 Guardar</button>
+        <button class="btn-clear" onclick="limpiarTodosLosDatos()">🗑️ Limpiar</button>
+    </div>
+
+    <div class="status-message" id="statusMessage"></div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Dom</th>
+                    <th>Lun</th>
+                    <th>Mar</th>
+                    <th>Mié</th>
+                    <th>Jue</th>
+                    <th>Vie</th>
+                    <th>Sáb</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-body">
+            </tbody>
+        </table>
+    </div>
+
+    <div class="info-box">
+        <strong>✨ Características:</strong>
+        <ul>
+            <li>✅ Los datos se guardan automáticamente</li>
+            <li>✅ Funciona sin internet (después de instalada)</li>
+            <li>✅ Se puede instalar como app en el móvil</li>
+            <li>✅ 30 filas para todo el mes</li>
+            <li>✅ Diseño optimizado para pantallas táctiles</li>
+        </ul>
+    </div>
+
+    <script>
+        // Elementos del DOM
+        const tbody = document.getElementById('tabla-body');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        // Función para mostrar mensajes
+        function mostrarMensaje(texto, esError = false) {
+            statusMessage.textContent = texto;
+            statusMessage.style.color = esError ? '#e74c3c' : '#27ae60';
+            setTimeout(() => {
+                statusMessage.textContent = '';
+            }, 3000);
+        }
+
+        // Función para guardar todos los datos
+        function guardarTodosLosDatos() {
+            try {
+                const inputs = document.querySelectorAll('input');
+                const datos = [];
+                
+                inputs.forEach(input => {
+                    datos.push(input.value);
+                });
+                
+                localStorage.setItem('datosRegistro', JSON.stringify(datos));
+                mostrarMensaje('✅ Datos guardados correctamente');
+            } catch (error) {
+                mostrarMensaje('❌ Error al guardar', true);
+            }
+        }
+
+        // Función para cargar todos los datos
+        function cargarTodosLosDatos() {
+            try {
+                const datosGuardados = localStorage.getItem('datosRegistro');
+                
+                if (datosGuardados) {
+                    const datos = JSON.parse(datosGuardados);
+                    const inputs = document.querySelectorAll('input');
+                    
+                    inputs.forEach((input, index) => {
+                        if (datos[index] !== undefined) {
+                            input.value = datos[index];
+                        }
+                    });
+                    
+                    mostrarMensaje('📂 Datos cargados');
+                }
+            } catch (error) {
+                console.log('No hay datos guardados');
+            }
+        }
+
+        // Función para limpiar todos los datos
+        function limpiarTodosLosDatos() {
+            if (confirm('¿Estás seguro de borrar TODOS los datos?')) {
+                const inputs = document.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.value = '';
+                });
+                
+                localStorage.removeItem('datosRegistro');
+                mostrarMensaje('🗑️ Datos eliminados');
+            }
+        }
+
+        // Crear la tabla (30 filas x 7 columnas = 210 celdas con 2 inputs cada una = 420 inputs)
+        for (let i = 1; i <= 30; i++) {
+            let row = document.createElement('tr');
+            
+            for (let j = 0; j < 7; j++) {
+                let cell = document.createElement('td');
+                
+                let inputGroup = document.createElement('div');
+                inputGroup.className = 'input-group';
+                
+                // Input izquierdo
+                let input1 = document.createElement('input');
+                input1.type = 'number';
+                input1.inputMode = 'numeric';
+                input1.pattern = '[0-9]*';
+                input1.placeholder = '';
+                
+                // Input derecho
+                let input2 = document.createElement('input');
+                input2.type = 'number';
+                input2.inputMode = 'numeric';
+                input2.pattern = '[0-9]*';
+                input2.placeholder = '';
+                
+                // Evento para guardar automáticamente al cambiar
+                input1.addEventListener('change', guardarTodosLosDatos);
+                input2.addEventListener('change', guardarTodosLosDatos);
+                
+                inputGroup.appendChild(input1);
+                inputGroup.appendChild(input2);
+                cell.appendChild(inputGroup);
+                row.appendChild(cell);
+            }
+            tbody.appendChild(row);
+        }
+
+        // Cargar datos al iniciar
+        document.addEventListener('DOMContentLoaded', cargarTodosLosDatos);
+
+        // Guardar al cerrar
+        window.addEventListener('beforeunload', guardarTodosLosDatos);
+
+        // Guardar cada 30 segundos
+        setInterval(guardarTodosLosDatos, 30000);
+
+        // Registrar Service Worker para PWA
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('Service Worker listo');
+                    })
+                    .catch(error => {
+                        console.log('Error en Service Worker:', error);
+                    });
+            });
+        }
+    </script>
+
+</body>
+</html>
